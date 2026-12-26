@@ -829,10 +829,18 @@ void SolveCubicG2Acyclic(const U32 count, const FloatPoint * const knots,
     const U32 segmentCount = count - 1;
     static constexpr U32 StackKnotCapacity = 64U;
     double stackScalars[StackKnotCapacity * 8U];
-    double *const heapScalars = (count > StackKnotCapacity)
+    const bool useHeapScalars = count > StackKnotCapacity;
+    double *const heapScalars = useHeapScalars
         ? AllocElements<double>(Size_t(count) * 8U)
         : nullptr;
-    double *const scalarPool = heapScalars ? heapScalars : stackScalars;
+
+    if (useHeapScalars and heapScalars == nullptr) {
+        curves.Erase();
+
+        return;
+    }
+
+    double *const scalarPool = useHeapScalars ? heapScalars : stackScalars;
 
     double *const segmentLengths = scalarPool;
     double *const segmentAngles = segmentLengths + count;
@@ -903,10 +911,19 @@ void SolveCubicG2Acyclic(const U32 count, const FloatPoint * const knots,
     // Curvatures of all segments with their partial derivatives.
     alignas(SegmentCurvatures) unsigned char
         stackSegments[StackKnotCapacity * sizeof(SegmentCurvatures)];
-    SegmentCurvatures *const heapSegments = (segmentCount > StackKnotCapacity)
+    const bool useHeapSegments = segmentCount > StackKnotCapacity;
+    SegmentCurvatures *const heapSegments = useHeapSegments
         ? AllocElements<SegmentCurvatures>(segmentCount)
         : nullptr;
-    SegmentCurvatures *const segments = heapSegments
+
+    if (useHeapSegments and heapSegments == nullptr) {
+        Dealloc(heapScalars);
+        curves.Erase();
+
+        return;
+    }
+
+    SegmentCurvatures *const segments = useHeapSegments
         ? heapSegments
         : reinterpret_cast<SegmentCurvatures *>(stackSegments);
 
@@ -1155,10 +1172,18 @@ void SolveCubicG2Cyclic(const U32 count, const FloatPoint * const knots,
 
     static constexpr U32 StackKnotCapacity = 64U;
     double stackScalars[StackKnotCapacity * 8U];
-    double *const heapScalars = (count > StackKnotCapacity)
+    const bool useHeapScalars = count > StackKnotCapacity;
+    double *const heapScalars = useHeapScalars
         ? AllocElements<double>(Size_t(count) * 8U)
         : nullptr;
-    double *const scalarPool = heapScalars ? heapScalars : stackScalars;
+
+    if (useHeapScalars and heapScalars == nullptr) {
+        curves.Erase();
+
+        return;
+    }
+
+    double *const scalarPool = useHeapScalars ? heapScalars : stackScalars;
 
     double *const segmentLengths = scalarPool;
     double *const segmentAngles = segmentLengths + count;
@@ -1236,10 +1261,19 @@ void SolveCubicG2Cyclic(const U32 count, const FloatPoint * const knots,
 
     alignas(SegmentCurvatures) unsigned char
         stackSegments[StackKnotCapacity * sizeof(SegmentCurvatures)];
-    SegmentCurvatures *const heapSegments = (count > StackKnotCapacity)
+    const bool useHeapSegments = count > StackKnotCapacity;
+    SegmentCurvatures *const heapSegments = useHeapSegments
         ? AllocElements<SegmentCurvatures>(count)
         : nullptr;
-    SegmentCurvatures *const segments = heapSegments
+
+    if (useHeapSegments and heapSegments == nullptr) {
+        Dealloc(heapScalars);
+        curves.Erase();
+
+        return;
+    }
+
+    SegmentCurvatures *const segments = useHeapSegments
         ? heapSegments
         : reinterpret_cast<SegmentCurvatures *>(stackSegments);
 

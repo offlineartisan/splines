@@ -21,10 +21,16 @@ void SolveTridiagonal(const U32 count, const double *const a,
     // written only after the sweep.
     static constexpr U32 StackCapacity = 64U;
     double stackBuf[StackCapacity * 2U];
-    double *const heapBuf = (count > StackCapacity)
+    const bool useHeap = count > StackCapacity;
+    double *const heapBuf = useHeap
         ? AllocElements<double>(Size_t(count) * 2U)
         : nullptr;
-    double *const superdiagonal = heapBuf ? heapBuf : stackBuf;
+
+    if (useHeap and heapBuf == nullptr) {
+        return;
+    }
+
+    double *const superdiagonal = useHeap ? heapBuf : stackBuf;
     double *const rightSide = superdiagonal + count;
 
     double previousSuperdiagonal = c[0] / b[0];
